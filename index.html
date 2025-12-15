@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TSDIS – Rural Airstrip Agency (RAA) Consultation Questionnaire</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+    h1 { color: #1F4E79; text-align: center; font-size: 24px; margin-bottom: 5px; }
+    h2 { color: #404040; text-align: center; font-size: 18px; font-weight: normal; margin-top: 0; }
+    fieldset { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 25px; margin-bottom: 25px; }
+    legend { background: #1F4E79; color: white; padding: 10px 20px; border-radius: 5px; font-weight: bold; font-size: 16px; }
+    .sub-section { color: #2E75B6; font-size: 14px; font-weight: bold; margin: 20px 0 10px 0; border-bottom: 2px solid #2E75B6; padding-bottom: 5px; }
+    label { display: block; margin-top: 15px; font-weight: bold; color: #333; }
+    .context-text { font-style: italic; color: #666; font-size: 14px; margin-bottom: 15px; background: #f9f9f9; padding: 10px; border-left: 3px solid #2E75B6; }
+    .helper-text { font-style: italic; color: #666; font-size: 12px; margin-top: 5px; }
+    /* Conditional question containers */
+    .conditional-question { display: none; }
+    .conditional-question.visible { display: block; }
+    /* Other text input styling */
+    .other-text-input { display: none; width: auto; margin-left: 10px; flex: 1; }
+    .other-text-input.visible { display: inline-block; }
+    .radio-group label, .checkbox-group label { flex-wrap: wrap; }
+    .radio-group label .other-text-input, .checkbox-group label .other-text-input { margin-top: 5px; width: 100%; margin-left: 28px; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"] {
+      width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-top: 5px;
+    }
+    textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-top: 5px; resize: vertical; }
+    select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-top: 5px; background: white; }
+    .radio-group, .checkbox-group { margin: 10px 0; }
+    .radio-group label, .checkbox-group label { display: flex; align-items: center; font-weight: normal; margin: 8px 0; cursor: pointer; }
+    .radio-group input, .checkbox-group input { margin-right: 10px; width: 18px; height: 18px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th { background: #1F4E79; color: white; padding: 10px; text-align: left; font-size: 13px; }
+    td { border: 1px solid #ccc; padding: 8px; font-size: 13px; }
+    td input, td textarea, td select { width: 100%; border: none; padding: 5px; font-size: 13px; }
+    .required::after { content: " *"; color: #e74c3c; }
+    .welcome-box { background: #DEEAF6; border: 1px solid #5B9BD5; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .instructions-box { background: #FFF8E1; border: 1px solid #FFB300; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .info-table { width: 100%; margin: 15px 0; }
+    .info-table td { padding: 10px; border: 1px solid #ccc; }
+    .info-table td:first-child { background: #f5f5f5; font-weight: bold; width: 200px; }
+
+    /* Page visibility */
+    .form-page { display: none; }
+    .form-page.active { display: block; }
+
+    /* Progress bar */
+    .progress-container { background: #e0e0e0; border-radius: 10px; margin-bottom: 20px; height: 20px; overflow: hidden; }
+    .progress-bar { background: linear-gradient(90deg, #1F4E79, #2E75B6); height: 100%; transition: width 0.3s ease; border-radius: 10px; }
+    .progress-text { text-align: center; font-size: 12px; color: #666; margin-top: 5px; }
+
+    /* Navigation buttons */
+    .nav-buttons { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; }
+    .nav-buttons button { padding: 12px 30px; border: none; border-radius: 5px; font-size: 14px; cursor: pointer; transition: background 0.2s; }
+    .btn-back { background: #6c757d; color: white; }
+    .btn-back:hover { background: #5a6268; }
+    .btn-back:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-next { background: #1F4E79; color: white; }
+    .btn-next:hover { background: #2E75B6; }
+    .btn-save { background: #28a745; color: white; }
+    .btn-save:hover { background: #218838; }
+    .btn-submit { background: #1F4E79; color: white; padding: 15px 40px; font-size: 16px; }
+    .btn-submit:hover { background: #2E75B6; }
+    .btn-start { background: #1F4E79; color: white; padding: 15px 40px; font-size: 16px; display: block; margin: 20px auto; }
+    .btn-start:hover { background: #2E75B6; }
+
+    /* Save notification */
+    .save-notification { position: fixed; top: 20px; right: 20px; background: #28a745; color: white; padding: 15px 25px; border-radius: 5px; display: none; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    .save-notification.show { display: block; animation: fadeInOut 3s ease; }
+    @keyframes fadeInOut { 0% { opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+
+    /* Saved data notice */
+    .saved-data-notice { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; display: none; }
+    .saved-data-notice.show { display: block; }
+    .saved-data-notice button { margin-left: 10px; padding: 5px 15px; background: #155724; color: white; border: none; border-radius: 3px; cursor: pointer; }
+
+    /* Validation error */
+    .validation-error { color: #e74c3c; font-size: 12px; margin-top: 5px; display: none; }
+    input:invalid, textarea:invalid, select:invalid { border-color: #e74c3c; }
+
+    /* Inline fields */
+    .inline-fields { display: flex; gap: 20px; }
+    .inline-fields > div { flex: 1; }
+  </style>
+</head>
+<body>
+
+<div class="save-notification" id="saveNotification">Progress saved successfully!</div>
+
+<div class="saved-data-notice" id="savedDataNotice">
+  <strong>Welcome back!</strong> You have saved progress from a previous session.
+  <button onclick="clearSavedData()">Start Fresh</button>
+</div>
+
+<div class="progress-container">
+  <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+</div>
+<div class="progress-text" id="progressText">Page 1 of 12</div>
+
+<form name="tsdis-raa-questionnaire" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/success.html" id="mainForm">
+
+  <!-- Honeypot field for spam protection - hidden from users -->
+  <div style="display: none;">
+    <label>Don't fill this out if you're human:</label>
+    <input name="bot-field">
+  </div>
+
+  <!-- Hidden metadata fields -->
+  <input type="hidden" name="agency_code" value="RAA">
+  <input type="hidden" name="version" value="TSDIS-RAA-Q-v1.0">
+
+  <!-- ==================== PAGE 0: WELCOME PAGE ==================== -->
+  <div class="form-page active" data-page="0">
+    <h1>Transport Sector Database and Information System (TSDIS)</h1>
+    <h2>Rural Airstrip Agency (RAA) – Consultation Questionnaire</h2>
+
+    <div class="welcome-box">
+      <p><strong>Project:</strong> TSDIS Scoping Project</p>
+      <p><strong>Client:</strong> Department of Transport (PNG)</p>
+      <p><strong>Consultant:</strong> Yanda Tec Limited</p>
+      <p><strong>Project Authority:</strong> NEC Decision No. 289/2020</p>
+    </div>
+
+    <div class="context-text">
+      <strong>Purpose:</strong> This questionnaire consolidates core and targeted technical questions into a single, structured instrument. It is designed to capture essential feasibility inputs while minimising respondent burden.
+      <p style="margin-top: 10px; margin-bottom: 0;"><em>Some detailed operational or technical questions may be followed up through a short discussion or document review, if required.</em></p>
+    </div>
+
+    <table class="info-table">
+      <tr>
+        <td>Estimated Completion Time</td>
+        <td>30–40 minutes</td>
+      </tr>
+      <tr>
+        <td>Save Progress</td>
+        <td>You can save and return to complete later</td>
+      </tr>
+      <tr>
+        <td>Technical Assistance</td>
+        <td>Some sections may be completed with assistance from technical or operations staff</td>
+      </tr>
+    </table>
+
+    <div class="instructions-box">
+      <strong>Instructions:</strong>
+      <ul>
+        <li>Please answer based on current knowledge</li>
+        <li>If information is unavailable, write <strong>"Unknown"</strong> or <strong>"To be confirmed"</strong></li>
+        <li>Your responses will be kept confidential and used solely for TSDIS planning purposes</li>
+      </ul>
+    </div>
+
+    <button type="button" class="btn-start" onclick="nextPage()">Begin Questionnaire</button>
+  </div>
+
+  <!-- ==================== PAGE 1: RESPONDENT DETAILS ==================== -->
+  <div class="form-page" data-page="1">
+    <fieldset>
+      <legend>Respondent Details</legend>
+
+      <label for="name" class="required">1. Name(s)</label>
+      <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+
+      <label for="position" class="required">2. Position / Title</label>
+      <input type="text" id="position" name="position" placeholder="e.g., Director, Operations Manager" required>
+
+      <label for="email" class="required">3. Email / Phone</label>
+      <input type="text" id="email" name="email" placeholder="email@raa.gov.pg / +675 xxx xxxx" required>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2: SECTION A - ORGANISATIONAL CONTEXT ==================== -->
+  <div class="form-page" data-page="2">
+    <fieldset>
+      <legend>Section A: Organisational Context</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> Understanding RAA's mandate and operating context helps ensure TSDIS supports your real responsibilities and aligns with national reporting and planning requirements.
+      </div>
+
+      <label for="core_mandate">A1. Briefly describe RAA's core mandate and primary functions.</label>
+      <textarea id="core_mandate" name="core_mandate" rows="4" placeholder="Describe RAA's core mandate and primary functions..."></textarea>
+
+      <label>A2. How many staff does RAA currently employ (approximate)?</label>
+      <div class="inline-fields">
+        <div>
+          <label for="staff_head_office">Head Office:</label>
+          <input type="number" id="staff_head_office" name="staff_head_office" placeholder="Number">
+        </div>
+        <div>
+          <label for="staff_operations">Operations / Field:</label>
+          <input type="number" id="staff_operations" name="staff_operations" placeholder="Number">
+        </div>
+      </div>
+
+      <label>A3. Does RAA have a current Corporate or Strategic Plan?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="strategic_plan" value="yes"> Yes (please attach or reference separately)</label>
+        <label><input type="radio" name="strategic_plan" value="no"> No</label>
+        <label><input type="radio" name="strategic_plan" value="in_development"> In development</label>
+      </div>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 3: SECTION B - AIRSTRIP INVENTORY & DATA MANAGEMENT ==================== -->
+  <div class="form-page" data-page="3">
+    <fieldset>
+      <legend>Section B: Airstrip Inventory & Data Management</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> Airstrip data is a foundational dataset for TSDIS. Understanding what exists, how it's stored, and how reliable it is informs system design and integration effort.
+      </div>
+
+      <label for="airstrip_count">B1. Approximately how many rural airstrips does RAA manage or hold data for?</label>
+      <input type="text" id="airstrip_count" name="airstrip_count" placeholder="e.g., 450, Unknown">
+
+      <label>B2. How is airstrip data currently stored? (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="data_storage" value="excel"> Excel spreadsheets</label>
+        <label><input type="checkbox" name="data_storage" value="database"> Database system <input type="text" name="data_storage_database_name" class="other-text-input" placeholder="Name of system..." style="display:inline-block; width:200px; margin-left:10px;"></label>
+        <label><input type="checkbox" name="data_storage" value="gis"> GIS system</label>
+        <label><input type="checkbox" name="data_storage" value="paper"> Paper-based records</label>
+        <label><input type="checkbox" name="data_storage" value="combination"> Combination</label>
+        <label><input type="checkbox" name="data_storage" value="other"> Other: <input type="text" name="data_storage_other" class="other-text-input" placeholder="Specify..."></label>
+      </div>
+
+      <label>B3. What information is currently captured for each airstrip? (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="airstrip_info" value="name_location"> Name & location (GPS)</label>
+        <label><input type="checkbox" name="airstrip_info" value="province_district"> Province / District</label>
+        <label><input type="checkbox" name="airstrip_info" value="runway_dimensions"> Runway length & width</label>
+        <label><input type="checkbox" name="airstrip_info" value="surface_type"> Surface type</label>
+        <label><input type="checkbox" name="airstrip_info" value="operational_status"> Operational / serviceability status</label>
+        <label><input type="checkbox" name="airstrip_info" value="maintenance_history"> Maintenance history</label>
+        <label><input type="checkbox" name="airstrip_info" value="facilities"> Facilities available</label>
+        <label><input type="checkbox" name="airstrip_info" value="last_inspection"> Last inspection date</label>
+        <label><input type="checkbox" name="airstrip_info" value="other"> Other: <input type="text" name="airstrip_info_other" class="other-text-input" placeholder="Specify..."></label>
+      </div>
+
+      <label>B4. How often is airstrip data updated?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="data_update_frequency" value="realtime"> Real-time / as changes occur</label>
+        <label><input type="radio" name="data_update_frequency" value="monthly"> Monthly</label>
+        <label><input type="radio" name="data_update_frequency" value="quarterly"> Quarterly</label>
+        <label><input type="radio" name="data_update_frequency" value="adhoc"> Less frequently / ad-hoc</label>
+      </div>
+
+      <label>B5. How would you rate the overall quality of airstrip data?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="data_quality" value="good"> Good – mostly accurate</label>
+        <label><input type="radio" name="data_quality" value="fair"> Fair – some gaps</label>
+        <label><input type="radio" name="data_quality" value="poor"> Poor – significant gaps</label>
+      </div>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 4: SECTION C - FIELD OPERATIONS & DATA COLLECTION ==================== -->
+  <div class="form-page" data-page="4">
+    <fieldset>
+      <legend>Section C: Field Operations & Data Collection</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> RAA field operations occur in remote, low-connectivity environments. This section helps determine the need for mobile/offline data collection tools.
+      </div>
+
+      <label>C1. How are airstrip inspections or surveys conducted?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="inspection_method" value="scheduled"> Scheduled inspections</label>
+        <label><input type="radio" name="inspection_method" value="adhoc"> Ad-hoc / needs-based</label>
+        <label><input type="radio" name="inspection_method" value="combination"> Combination</label>
+      </div>
+
+      <label>C2. What data is typically collected during inspections? (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="inspection_data" value="runway_condition"> Runway condition</label>
+        <label><input type="checkbox" name="inspection_data" value="measurements"> Measurements</label>
+        <label><input type="checkbox" name="inspection_data" value="photos"> Photos</label>
+        <label><input type="checkbox" name="inspection_data" value="gps"> GPS coordinates</label>
+        <label><input type="checkbox" name="inspection_data" value="maintenance_needs"> Maintenance needs identified</label>
+        <label><input type="checkbox" name="inspection_data" value="community_notes"> Community notes</label>
+        <label><input type="checkbox" name="inspection_data" value="other"> Other: <input type="text" name="inspection_data_other" class="other-text-input" placeholder="Specify..."></label>
+      </div>
+
+      <label>C3. How is field data captured and submitted?</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="field_capture" value="paper"> Paper forms (entered later)</label>
+        <label><input type="checkbox" name="field_capture" value="excel_word"> Excel / Word</label>
+        <label><input type="checkbox" name="field_capture" value="mobile"> Mobile devices</label>
+        <label><input type="checkbox" name="field_capture" value="email_phone"> Email / phone reports</label>
+      </div>
+
+      <label>C4. Would offline mobile data collection (syncing later) be beneficial?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="offline_mobile_benefit" value="yes"> Yes</label>
+        <label><input type="radio" name="offline_mobile_benefit" value="no"> No</label>
+        <label><input type="radio" name="offline_mobile_benefit" value="possibly"> Possibly</label>
+      </div>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 5: SECTION D - PROVINCIAL MOA & FUNDING TRACKING ==================== -->
+  <div class="form-page" data-page="5">
+    <fieldset>
+      <legend>Section D: Provincial MOA & Funding Tracking</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> RAA's provincial MOA model is unique and critical. TSDIS could significantly improve visibility, compliance tracking, and reporting.
+      </div>
+
+      <label for="moa_count">D1. How many provincial MOAs does RAA currently have?</label>
+      <input type="text" id="moa_count" name="moa_count" placeholder="e.g., 22, Unknown">
+
+      <label>D2. How is MOA status tracked?</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="moa_tracking" value="excel"> Excel</label>
+        <label><input type="checkbox" name="moa_tracking" value="manual"> Manual / paper</label>
+        <label><input type="checkbox" name="moa_tracking" value="no_formal"> No formal tracking</label>
+        <label><input type="checkbox" name="moa_tracking" value="other"> Other: <input type="text" name="moa_tracking_other" class="other-text-input" placeholder="Specify..."></label>
+      </div>
+
+      <label for="moa_challenges">D3. What are the main challenges with MOA management?</label>
+      <textarea id="moa_challenges" name="moa_challenges" rows="4" placeholder="Describe the main challenges with MOA management..."></textarea>
+
+      <label for="funding_tracking">D4. How is funding or expenditure linked to specific airstrips tracked (if at all)?</label>
+      <textarea id="funding_tracking" name="funding_tracking" rows="4" placeholder="Describe how funding/expenditure is tracked per airstrip..."></textarea>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 6: SECTION E - IT ENVIRONMENT & CONNECTIVITY ==================== -->
+  <div class="form-page" data-page="6">
+    <fieldset>
+      <legend>Section E: IT Environment & Connectivity</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> TSDIS must fit within RAA's real technical constraints and capacity.
+      </div>
+
+      <label>E1. What IT resources does RAA currently have? (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="it_resources" value="computers"> Desktop / laptop computers</label>
+        <label><input type="checkbox" name="it_resources" value="internet"> Internet connectivity (office)</label>
+        <label><input type="checkbox" name="it_resources" value="mobile_devices"> Mobile devices (field use)</label>
+        <label><input type="checkbox" name="it_resources" value="servers"> Servers (on-premise or cloud)</label>
+        <label><input type="checkbox" name="it_resources" value="it_support"> Dedicated IT support</label>
+      </div>
+
+      <label>E2. How reliable is your internet connectivity?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="internet_reliability" value="reliable"> Reliable</label>
+        <label><input type="radio" name="internet_reliability" value="intermittent"> Intermittent</label>
+        <label><input type="radio" name="internet_reliability" value="limited"> Very limited</label>
+      </div>
+
+      <label>E3. Where is most operational data stored?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="data_location" value="local"> Local computers</label>
+        <label><input type="radio" name="data_location" value="shared_drive"> Shared drive</label>
+        <label><input type="radio" name="data_location" value="cloud"> Cloud storage</label>
+        <label><input type="radio" name="data_location" value="external"> External partner</label>
+      </div>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 7: SECTION F - DATA SHARING & GOVERNANCE ==================== -->
+  <div class="form-page" data-page="7">
+    <fieldset>
+      <legend>Section F: Data Sharing & Governance</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> TSDIS is designed to enable safe, governed data sharing across agencies.
+      </div>
+
+      <label>F1. Does RAA currently share data with other agencies? (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="data_sharing" value="dot"> Department of Transport</label>
+        <label><input type="checkbox" name="data_sharing" value="casa"> CASA PNG</label>
+        <label><input type="checkbox" name="data_sharing" value="nac"> NAC</label>
+        <label><input type="checkbox" name="data_sharing" value="provincial"> Provincial Governments</label>
+        <label><input type="checkbox" name="data_sharing" value="no_formal"> No formal sharing</label>
+      </div>
+
+      <label for="valuable_external_data">F2. What external data would be most valuable for RAA to access via TSDIS?</label>
+      <textarea id="valuable_external_data" name="valuable_external_data" rows="4" placeholder="Describe what external data would be valuable for RAA..."></textarea>
+
+      <label>F3. Are there concerns about sharing RAA data through TSDIS? (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="sharing_concerns" value="sensitivity"> Data sensitivity</label>
+        <label><input type="checkbox" name="sharing_concerns" value="quality"> Data quality</label>
+        <label><input type="checkbox" name="sharing_concerns" value="capacity"> Resource capacity</label>
+        <label><input type="checkbox" name="sharing_concerns" value="none"> No major concerns</label>
+      </div>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 8: SECTION G - REPORTING REQUIREMENTS ==================== -->
+  <div class="form-page" data-page="8">
+    <fieldset>
+      <legend>Section G: Reporting Requirements</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> Automated reporting is a major potential benefit of TSDIS.
+      </div>
+
+      <label>G1. Who does RAA report to? (Select all that apply)</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="reporting_to" value="dot"> Department of Transport</label>
+        <label><input type="checkbox" name="reporting_to" value="dnpm"> DNPM</label>
+        <label><input type="checkbox" name="reporting_to" value="parliament"> Parliament</label>
+        <label><input type="checkbox" name="reporting_to" value="provincial"> Provincial Governments</label>
+        <label><input type="checkbox" name="reporting_to" value="development_partners"> Development partners</label>
+      </div>
+
+      <label for="time_consuming_reports">G2. What reports are most time-consuming to produce?</label>
+      <textarea id="time_consuming_reports" name="time_consuming_reports" rows="4" placeholder="Describe the most time-consuming reports..."></textarea>
+
+      <label for="useful_dashboards">G3. What dashboards or reports would be most useful?</label>
+      <textarea id="useful_dashboards" name="useful_dashboards" rows="4" placeholder="Describe dashboards or reports that would be most useful..."></textarea>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 9: SECTION H - TSDIS PRIORITIES & READINESS ==================== -->
+  <div class="form-page" data-page="9">
+    <fieldset>
+      <legend>Section H: TSDIS Priorities & Readiness</legend>
+
+      <div class="context-text">
+        <strong>Why we're asking:</strong> This helps prioritise features and assess readiness for phased implementation.
+      </div>
+
+      <label>H1. Rank the top three most valuable TSDIS features for RAA:</label>
+      <p class="helper-text">Select up to three features that would be most valuable</p>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="priority_features" value="centralised_database"> Centralised airstrip database</label>
+        <label><input type="checkbox" name="priority_features" value="moa_dashboard"> MOA tracking dashboard</label>
+        <label><input type="checkbox" name="priority_features" value="gis_map"> GIS airstrip map</label>
+        <label><input type="checkbox" name="priority_features" value="mobile_offline"> Mobile/offline data collection</label>
+        <label><input type="checkbox" name="priority_features" value="automated_reporting"> Automated reporting</label>
+        <label><input type="checkbox" name="priority_features" value="integration_casa_nac"> Integration with CASA / NAC</label>
+      </div>
+
+      <label for="implementation_concern">H2. What is your biggest concern about TSDIS implementation?</label>
+      <textarea id="implementation_concern" name="implementation_concern" rows="4" placeholder="Describe your biggest concern about TSDIS implementation..."></textarea>
+
+      <label>H3. Would RAA be interested in participating as a pilot agency?</label>
+      <div class="radio-group">
+        <label><input type="radio" name="pilot_interest" value="yes"> Yes</label>
+        <label><input type="radio" name="pilot_interest" value="possibly"> Possibly</label>
+        <label><input type="radio" name="pilot_interest" value="no"> No</label>
+      </div>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-next" onclick="nextPage()">Next</button>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 10: SECTION I - ADDITIONAL COMMENTS ==================== -->
+  <div class="form-page" data-page="10">
+    <fieldset>
+      <legend>Section I: Additional Comments</legend>
+
+      <label for="additional_comments">I1. Any additional comments or suggestions?</label>
+      <textarea id="additional_comments" name="additional_comments" rows="5" placeholder="Any additional information, insights, or suggestions..."></textarea>
+
+      <label for="technical_contact">I2. Best contact for technical follow-up:</label>
+      <textarea id="technical_contact" name="technical_contact" rows="3" placeholder="Name, position, email, phone..."></textarea>
+    </fieldset>
+
+    <div class="nav-buttons">
+      <button type="button" class="btn-back" onclick="prevPage()">Back</button>
+      <button type="button" class="btn-save" onclick="saveProgress()">Save Progress</button>
+      <button type="button" class="btn-submit" onclick="submitForm()">Submit Questionnaire</button>
+    </div>
+  </div>
+
+</form>
+
+<script>
+// Page navigation state
+let currentPage = 0;
+const totalPages = 11;
+const STORAGE_KEY = 'tsdis_raa_questionnaire_data';
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Check for saved data
+  loadSavedData();
+
+  // Update progress bar
+  updateProgress();
+
+  // Initialize "Other" field reveal logic
+  initOtherFieldLogic();
+});
+
+// Navigate to next page
+function nextPage() {
+  const currentPageEl = document.querySelector('.form-page[data-page="' + currentPage + '"]');
+
+  // Validate current page (except welcome page)
+  if (currentPage > 0 && !validatePage(currentPageEl)) {
+    return;
+  }
+
+  if (currentPage < totalPages - 1) {
+    currentPageEl.classList.remove('active');
+    currentPage++;
+    document.querySelector('.form-page[data-page="' + currentPage + '"]').classList.add('active');
+    updateProgress();
+    window.scrollTo(0, 0);
+
+    // Auto-save on page change
+    saveToLocalStorage();
+  }
+}
+
+// Navigate to previous page
+function prevPage() {
+  if (currentPage > 0) {
+    document.querySelector('.form-page[data-page="' + currentPage + '"]').classList.remove('active');
+    currentPage--;
+    document.querySelector('.form-page[data-page="' + currentPage + '"]').classList.add('active');
+    updateProgress();
+    window.scrollTo(0, 0);
+  }
+}
+
+// Validate current page
+function validatePage(pageEl) {
+  const requiredFields = pageEl.querySelectorAll('[required]');
+  let isValid = true;
+
+  requiredFields.forEach(function(field) {
+    // For radio buttons, check if any in the group is selected
+    if (field.type === 'radio') {
+      const radioGroup = pageEl.querySelectorAll('input[name="' + field.name + '"]');
+      const anyChecked = Array.from(radioGroup).some(r => r.checked);
+      if (!anyChecked) {
+        isValid = false;
+        // Highlight the radio group
+        field.closest('.radio-group').style.border = '2px solid #e74c3c';
+        field.closest('.radio-group').style.padding = '10px';
+        field.closest('.radio-group').style.borderRadius = '5px';
+      } else {
+        field.closest('.radio-group').style.border = 'none';
+        field.closest('.radio-group').style.padding = '0';
+      }
+    } else {
+      if (!field.value.trim()) {
+        isValid = false;
+        field.style.borderColor = '#e74c3c';
+      } else {
+        field.style.borderColor = '#ccc';
+      }
+    }
+  });
+
+  if (!isValid) {
+    alert('Please fill in all required fields before continuing.');
+  }
+
+  return isValid;
+}
+
+// Update progress bar
+function updateProgress() {
+  const progress = (currentPage / (totalPages - 1)) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+  document.getElementById('progressText').textContent = 'Page ' + (currentPage + 1) + ' of ' + totalPages;
+}
+
+// Save progress to localStorage
+function saveProgress() {
+  saveToLocalStorage();
+  showSaveNotification();
+}
+
+function saveToLocalStorage() {
+  const form = document.getElementById('mainForm');
+  const formData = new FormData(form);
+  const data = {
+    currentPage: currentPage,
+    timestamp: new Date().toISOString(),
+    fields: {}
+  };
+
+  // Save all form fields
+  for (let [key, value] of formData.entries()) {
+    if (data.fields[key]) {
+      // Handle multiple values (checkboxes)
+      if (Array.isArray(data.fields[key])) {
+        data.fields[key].push(value);
+      } else {
+        data.fields[key] = [data.fields[key], value];
+      }
+    } else {
+      data.fields[key] = value;
+    }
+  }
+
+  // Also save checkbox states explicitly
+  document.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+    if (cb.checked && !data.fields[cb.name]) {
+      data.fields[cb.name] = cb.value;
+    }
+  });
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function showSaveNotification() {
+  const notification = document.getElementById('saveNotification');
+  notification.classList.add('show');
+  setTimeout(function() {
+    notification.classList.remove('show');
+  }, 3000);
+}
+
+// Load saved data from localStorage
+function loadSavedData() {
+  const savedData = localStorage.getItem(STORAGE_KEY);
+
+  if (savedData) {
+    const data = JSON.parse(savedData);
+
+    // Show the "Welcome back" notice
+    document.getElementById('savedDataNotice').classList.add('show');
+
+    // Restore current page
+    if (data.currentPage > 0) {
+      document.querySelector('.form-page[data-page="0"]').classList.remove('active');
+      currentPage = data.currentPage;
+      document.querySelector('.form-page[data-page="' + currentPage + '"]').classList.add('active');
+    }
+
+    // Restore form fields
+    for (let [key, value] of Object.entries(data.fields)) {
+      const elements = document.querySelectorAll('[name="' + key + '"]');
+
+      elements.forEach(function(el) {
+        if (el.type === 'checkbox') {
+          // Handle checkboxes
+          if (Array.isArray(value)) {
+            el.checked = value.includes(el.value);
+          } else {
+            el.checked = el.value === value;
+          }
+        } else if (el.type === 'radio') {
+          // Handle radio buttons
+          el.checked = el.value === value;
+        } else {
+          // Handle text inputs, textareas, selects
+          el.value = value;
+        }
+      });
+    }
+
+    // Re-initialize other field logic after loading data
+    setTimeout(function() {
+      initOtherFieldLogic();
+    }, 100);
+  }
+}
+
+// Clear saved data
+function clearSavedData() {
+  localStorage.removeItem(STORAGE_KEY);
+  document.getElementById('savedDataNotice').classList.remove('show');
+
+  // Reset form
+  document.getElementById('mainForm').reset();
+
+  // Go back to first page
+  document.querySelector('.form-page.active').classList.remove('active');
+  currentPage = 0;
+  document.querySelector('.form-page[data-page="0"]').classList.add('active');
+  updateProgress();
+}
+
+// Initialize "Other" text field reveal logic for checkboxes and radios
+function initOtherFieldLogic() {
+  // For checkboxes with "other" option
+  document.querySelectorAll('.checkbox-group input[type="checkbox"][value="other"]').forEach(function(checkbox) {
+    const textInput = checkbox.parentElement.querySelector('.other-text-input');
+    if (textInput) {
+      function updateVisibility() {
+        if (checkbox.checked) {
+          textInput.classList.add('visible');
+        } else {
+          textInput.classList.remove('visible');
+        }
+      }
+      checkbox.addEventListener('change', updateVisibility);
+      updateVisibility();
+    }
+  });
+
+  // For radio buttons with "other" option
+  document.querySelectorAll('.radio-group input[type="radio"][value="other"]').forEach(function(radio) {
+    const textInput = radio.parentElement.querySelector('.other-text-input');
+    if (textInput) {
+      const radioGroup = document.querySelectorAll('input[name="' + radio.name + '"]');
+
+      function updateVisibility() {
+        const otherSelected = document.querySelector('input[name="' + radio.name + '"][value="other"]:checked');
+        if (otherSelected) {
+          textInput.classList.add('visible');
+        } else {
+          textInput.classList.remove('visible');
+        }
+      }
+
+      radioGroup.forEach(function(r) {
+        r.addEventListener('change', updateVisibility);
+      });
+      updateVisibility();
+    }
+  });
+}
+
+// Submit form with validation across all pages
+function submitForm() {
+  const form = document.getElementById('mainForm');
+  let allValid = true;
+  let firstInvalidPage = -1;
+
+  // Validate all pages
+  for (let i = 1; i < totalPages; i++) {
+    const pageEl = document.querySelector('.form-page[data-page="' + i + '"]');
+    if (pageEl) {
+      const requiredFields = pageEl.querySelectorAll('[required]');
+
+      requiredFields.forEach(function(field) {
+        if (field.type === 'radio') {
+          const radioGroup = document.querySelectorAll('input[name="' + field.name + '"]');
+          const anyChecked = Array.from(radioGroup).some(r => r.checked);
+          if (!anyChecked) {
+            allValid = false;
+            if (firstInvalidPage === -1) firstInvalidPage = i;
+          }
+        } else {
+          if (!field.value.trim()) {
+            allValid = false;
+            if (firstInvalidPage === -1) firstInvalidPage = i;
+          }
+        }
+      });
+    }
+  }
+
+  if (!allValid) {
+    // Navigate to the first page with errors
+    document.querySelector('.form-page.active').classList.remove('active');
+    currentPage = firstInvalidPage;
+    document.querySelector('.form-page[data-page="' + currentPage + '"]').classList.add('active');
+    updateProgress();
+    window.scrollTo(0, 0);
+
+    // Trigger validation display on that page
+    const pageEl = document.querySelector('.form-page[data-page="' + currentPage + '"]');
+    validatePage(pageEl);
+
+    alert('Please complete all required fields. You have been taken to the first page with missing information.');
+    return;
+  }
+
+  // All valid - clear saved data and submit
+  localStorage.removeItem(STORAGE_KEY);
+  form.submit();
+}
+</script>
+
+</body>
+</html>
